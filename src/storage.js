@@ -203,17 +203,16 @@ async function listItemsLocked(root, filters = {}) {
     if (error.code !== "ENOENT") throw error;
     return [];
   }
-  const items = [];
   const criteria = filterCriteria(filters);
-  for (const name of names.sort()) {
-    if (!name.endsWith(".json")) continue;
-    const missing = Symbol("missing item");
+  const filenames = names.filter((name) => name.endsWith(".json")).sort();
+  const missing = Symbol("missing item");
+  const items = await mapInReadBatches(filenames, async (name) => {
     const item = await readJson(join(dir, name), missing);
-    if (item === missing) continue;
+    if (item === missing) return null;
     validateStoredItem(item, name.slice(0, -5));
-    if (matchesFilters(item, criteria)) items.push(item);
-  }
-  return paginateRows(items.sort(sortItems), filters);
+    return matchesFilters(item, criteria) ? item : null;
+  });
+  return paginateRows(items.filter(Boolean).sort(sortItems), filters);
 }
 
 export async function listItemIndex(root, filters = {}) {
