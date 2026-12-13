@@ -17,34 +17,42 @@ export async function readLogPage(path, { limit = 200, offset = 0 } = {}) {
   }
   try {
     let position = (await file.stat()).size;
-    let remainder = Buffer.alloc(0);
+    let fragments = [];
     const rows = [];
     let skipped = 0;
-    const accept = (buffer) => {
-      const line = buffer.toString("utf8").replace(/\r$/, "");
-      if (!line) return;
-      if (skipped++ < offset) return;
-      try {
-        rows.push(JSON.parse(line));
-      } catch {
-        rows.push({ parse_error: true, line });
+    const accept = (prefix) => {
+      const tail = fragments[0] ?? prefix;
+      const blank = fragments.length === 0
+        ? prefix.length === 0 || (prefix.length === 1 && prefix[0] === 13)
+        : fragments.length === 1 && prefix.length === 0 && tail.length === 1 && tail[0] === 13;
+      if (!blank && skipped++ >= offset) {
+        const buffer = fragments.length
+          ? Buffer.concat([prefix, ...fragments.reverse()])
+          : prefix;
+        const line = buffer.toString("utf8").replace(/\r$/, "");
+        try {
+          rows.push(JSON.parse(line));
+        } catch {
+          rows.push({ parse_error: true, line });
+        }
       }
+      fragments = [];
     };
     while (position > 0 && rows.length < limit) {
       const size = Math.min(position, 64 * 1024);
       position -= size;
       const chunk = Buffer.allocUnsafe(size);
       const { bytesRead } = await file.read(chunk, 0, size, position);
-      const data = Buffer.concat([chunk.subarray(0, bytesRead), remainder]);
-      let end = data.length;
-      for (let index = data.length - 1; index >= 0 && rows.length < limit; index--) {
-        if (data[index] !== 10) continue;
-        accept(data.subarray(index + 1, end));
+      let end = bytesRead;
+      while (end > 0 && rows.length < limit) {
+        const index = chunk.lastIndexOf(10, end - 1);
+        if (index < 0) break;
+        accept(chunk.subarray(index + 1, end));
         end = index;
       }
-      remainder = Buffer.from(data.subarray(0, end));
+      if (end > 0) fragments.push(chunk.subarray(0, end));
     }
-    if (position === 0 && rows.length < limit) accept(remainder);
+    if (position === 0 && rows.length < limit) accept(Buffer.alloc(0));
     return rows;
   } finally {
     await file.close();

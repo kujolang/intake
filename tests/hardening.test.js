@@ -153,6 +153,10 @@ test("log pages preserve Unicode, malformed lines, offsets and long records", as
   assert.equal((await readLogPage(path, { limit: Infinity })).length, 4);
   assert.deepEqual(await readLogPage(join(root, "absent")), []);
   await assert.rejects(() => readLogPage(root));
+  await writeFile(path, `\r\n${JSON.stringify(records[0])}\n\r\n${JSON.stringify(records[2])}\n`);
+  assert.deepEqual(await readLogPage(path, { limit: 1, offset: 1 }), [records[0]]);
+  assert.deepEqual(await readLogPage(path, { limit: 1, offset: 2 }), []);
+
 });
 
 test("default backup removes inline source secrets but explicit inclusion preserves them", async (t) => {
