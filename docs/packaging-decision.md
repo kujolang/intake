@@ -1,6 +1,6 @@
 # Distribution and release gates
 
-Intake 0.3.0 is a public GitHub source release for local operators. Its npm manifest keeps `private: true` to prevent accidental registry publication. That flag does not make the GitHub repository private.
+Intake 0.4.0 is a public GitHub source release for local operators. Its npm manifest keeps `private: true` to prevent accidental registry publication. That flag does not make the GitHub repository private.
 
 Install from the tagged checkout with Node.js 22.23.5+, 24.22.3+, or 26.13.1+ (supported release lines), `npm ci`, and `npm link`. The release also supplies a tracked-file package archive and checksum. Intake has no Kennel manifest or native Kujo entrypoint and is not enrolled in the Kennel registry.
 

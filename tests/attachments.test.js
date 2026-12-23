@@ -74,3 +74,25 @@ test("attachment downloads reject symlink escapes and enforce byte limits", asyn
   await assert.rejects(() => readQuarantinedAttachment(root, item, 0, { maxBytes: 3 }), /exceeds/);
   await assert.rejects(() => readQuarantinedAttachment(root, item, 0, { maxBytes: 0 }), /size limit/);
 });
+
+test("HTML-only mail imports readable text and preserves the original MIME bytes", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "intake-html-mail-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await initStore(root);
+  const drop = join(root, "drop");
+  await mkdir(drop);
+  const raw = Buffer.from([
+    "From: Client <client@example.test>",
+    "Subject: HTML message",
+    "MIME-Version: 1.0",
+    "Content-Type: text/html; charset=utf-8",
+    "",
+    "<p>Welcome <strong>Sam</strong> &amp; Lee</p>"
+  ].join("\r\n"));
+  await writeFile(join(drop, "message.eml"), raw);
+  await saveSources(root, [makeSource("file", { id: "html-mail", config: { path: drop } })]);
+  await syncAll(root, "html-mail");
+  const [item] = await listItems(root);
+  assert.equal(item.body.trim(), "Welcome Sam & Lee");
+  assert.deepEqual(await readFile(join(root, item.raw_payload_path)), raw);
+});

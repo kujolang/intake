@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-22
+
+- Add dashboard draft editing, explicit approval and individually confirmed delivery with durable receipts.
+- Protect local stores and webhook submissions, preserve classification review requirements and speed up large dashboard listings.
 
 - Keep AI classification requests at the configured endpoint and bound the
   serialized request. Use the current DeepSeek Flash classifier model.
 - Preserve imported MIME bytes and confine raw preview and attachment writes.
+- Pin the HTML mail parser to domutils 4.1.2 and verify text extraction from HTML-only messages.
 - Update the mail parsing and SMTP dependency copies and the transitive IP
   parser to patched versions.
 
@@ -16,7 +20,7 @@
 - Revise existing campaign records with verified IMAP replacement, recoverable prior versions and fail-closed recovery journals; prevent dashboard edits from bypassing outreach review.
 
 - Add a draft-only outreach campaign runner with explicit identity grouping, mailbox-wide history checks, account suppression holds, and resumable Intake review records.
-- Preserve IMAP draft UID and Message-ID receipts and block campaign delivery at the email adapter.
+- Preserve IMAP draft UID and Message-ID receipts and require separate approval and confirmation for each campaign delivery.
 
 All notable changes to Kujo Intake are tracked here.
 

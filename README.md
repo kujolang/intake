@@ -1,12 +1,12 @@
 # Kujo Intake
 
-[![Version](https://img.shields.io/badge/version-0.3.0-black)](https://github.com/kujolang/intake/releases/tag/v0.3.0)
+[![Version](https://img.shields.io/badge/version-0.4.0-black)](https://github.com/kujolang/intake/releases/tag/v0.4.0)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-white.svg)](https://github.com/kujolang/kujo)
 
 Kujo Intake collects email, webhooks, file drops, and manual input into a local work queue. It keeps the original payload, applies routing rules, and checks policy before running an action. Operators can review drafts, approve actions, and export learnings to Strata or TotalRecall-compatible files.
 
-Version **0.3.0** is a GitHub source release. It runs on Node.js 22.23.5+, 24.22.3+, or 26.13.1+ (supported release lines) and stores state in local files. Read the [release notes](docs/releases/0.3.0.md) before upgrading an existing checkout.
+Version **0.4.0** is a GitHub source release. It runs on Node.js 22.23.5+, 24.22.3+, or 26.13.1+ (supported release lines) and stores state in local files. Read the [release notes](docs/releases/0.4.0.md) before upgrading an existing checkout.
 
 Ashford outreach uses the [versioned writing policy](docs/ASHFORD_OUTREACH_WRITING_POLICY.md) alongside Orwell for every campaign. See [draft and revision workflows](docs/outreach-campaigns.md).
 
@@ -37,7 +37,7 @@ This release is distributed through GitHub. The npm package remains private, and
 ## Install
 
 ```sh
-git clone --branch v0.3.0 https://github.com/kujolang/intake.git
+git clone --branch v0.4.0 https://github.com/kujolang/intake.git
 cd intake
 npm ci
 npm link
